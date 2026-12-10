@@ -231,7 +231,7 @@
             </div>
 
             <div class="field-group">
-              <FormField v-model="form.place_id" label="Table / Place" type="select">
+              <FormField v-model="form.place_id" label="Table / Place" type="select" :disabled="form.type !== 'dining'">
                 <option value="">— Select —</option>
                 <option v-for="p in places" :key="p.id" :value="p.id">{{ p.name }}</option>
               </FormField>
