@@ -8,6 +8,7 @@
       :id="fieldId"
       class="ui-select"
       :multiple="multiple"
+      :disabled="disabled"
       :value="modelValue"
       @change="$emit('update:modelValue', castOption($event.target))"
     >
@@ -54,6 +55,7 @@ const props = defineProps({
   step: { type: String, default: null },
   inputmode: { type: String, default: null },
   readonly: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
   error: { type: String, default: "" },
 });
