@@ -141,7 +141,6 @@
             </div>
             <div v-if="successMsg" key="success" class="ui-alert ui-alert--success">
               <span class="alert-icon">✓</span> {{ successMsg }}
-              <a v-if="receiptUrl" class="pos-print-link" :href="receiptUrl" target="_blank" rel="noopener">Print receipt</a>
             </div>
           </TransitionGroup>
 
@@ -473,6 +472,13 @@
       </template>
     </Modal>
 
+    <Modal v-model="showReceipt" title="Order receipt" width="560px" flush>
+      <iframe v-if="receiptUrl" :src="receiptUrl" class="pos-receipt-frame" title="Order receipt" />
+      <template #footer>
+        <button class="ui-btn ui-btn--ghost" type="button" @click="showReceipt = false">Close</button>
+      </template>
+    </Modal>
+
     <Modal v-model="showTopTen" title="Top 10 Deals — Today" width="760px">
       <div class="pos-report-card">
         <div class="pos-report-table-wrap">
@@ -601,6 +607,7 @@ const loadError = ref("");
 const saveError = ref("");
 const successMsg = ref("");
 const receiptUrl = ref("");
+const showReceipt = ref(false);
 const saving = ref(false);
 const showQuickReport = ref(false);
 const showTopTen = ref(false);
@@ -982,7 +989,7 @@ const placeOrder = () => {
       const idMatch = String(msg).match(/#(\d+)/);
       if (idMatch) {
         receiptUrl.value = `/orders/${idMatch[1]}/receipt`;
-        window.location.assign(receiptUrl.value);
+        showReceipt.value = true;
       }
       cart.value = [];
       form.value.discount_amount = 0;
@@ -1004,6 +1011,14 @@ const placeOrder = () => {
 </script>
 
 <style scoped>
+.pos-receipt-frame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 820px);
+  border: 0;
+  background: #fff;
+}
+
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 .page.pos {
   --brand: #e94e2f;
