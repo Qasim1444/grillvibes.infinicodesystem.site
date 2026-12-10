@@ -208,26 +208,5 @@
     <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print receipt</button>
 </div>
 
-<script>
-    // Auto-open the print dialog once the layout (and the logo image) has loaded.
-    // This page is loaded in a hidden iframe by the POS after an order is placed,
-    // and can also be opened directly to reprint.
-    (function () {
-        var printed = false;
-        function go() {
-            if (printed) return;
-            printed = true;
-            window.focus();
-            window.print();
-        }
-        if (document.readyState === 'complete') {
-            setTimeout(go, 300);
-        } else {
-            window.addEventListener('load', function () { setTimeout(go, 300); });
-        }
-        // Fallback in case the logo image never fires load.
-        setTimeout(go, 2500);
-    })();
-</script>
 </body>
 </html>

@@ -938,10 +938,6 @@ const placeOrder = () => {
     return;
   }
 
-  // Open the receipt tab while the cashier's click is still active. Browsers
-  // can block print dialogs launched later from a hidden iframe after checkout.
-  const receiptWindow = window.open("about:blank", "_blank");
-
   const payload = {
     order_datetime: nowForApi(),
     status: form.value.status,
@@ -986,9 +982,7 @@ const placeOrder = () => {
       const idMatch = String(msg).match(/#(\d+)/);
       if (idMatch) {
         receiptUrl.value = `/orders/${idMatch[1]}/receipt`;
-        if (receiptWindow && !receiptWindow.closed) receiptWindow.location.replace(receiptUrl.value);
-      } else if (receiptWindow && !receiptWindow.closed) {
-        receiptWindow.close();
+        window.location.assign(receiptUrl.value);
       }
       cart.value = [];
       form.value.discount_amount = 0;
@@ -998,14 +992,12 @@ const placeOrder = () => {
       clearPromo();
     },
     onError: (errors) => {
-      if (receiptWindow && !receiptWindow.closed) receiptWindow.close();
       saveError.value =
         Object.values(errors).flat().join(" ") ||
         "Could not place the order. Please try again.";
     },
     onFinish: () => {
       saving.value = false;
-      if (!receiptUrl.value && receiptWindow && !receiptWindow.closed) receiptWindow.close();
     },
   });
 };
