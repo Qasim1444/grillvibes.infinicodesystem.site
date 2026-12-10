@@ -208,5 +208,12 @@
     <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print receipt</button>
 </div>
 
+<script>
+    // POS embeds this page in its receipt modal; print after the receipt is ready.
+    window.addEventListener('load', function () {
+        setTimeout(function () { window.print(); }, 300);
+    }, { once: true });
+</script>
+
 </body>
 </html>
