@@ -194,12 +194,12 @@
     "/build/assets/Customers-BJkA1Iq2.css"
   ],
   "resources/js/pages/Dashboard.vue": [
-    "/build/assets/Dashboard-BWsVo4mA.js",
-    "/build/assets/Dashboard-BD7NqP31.css"
+    "/build/assets/Dashboard-x0ZNUaou.js",
+    "/build/assets/Dashboard-D_u44qZd.css"
   ],
-  "resources/js/pages/Dashboard.vue?vue&type=style&index=0&scoped=ae81a4bb&lang.css": [
-    "/build/assets/Dashboard-BWsVo4mA.js",
-    "/build/assets/Dashboard-BD7NqP31.css"
+  "resources/js/pages/Dashboard.vue?vue&type=style&index=0&scoped=89a09ba0&lang.css": [
+    "/build/assets/Dashboard-x0ZNUaou.js",
+    "/build/assets/Dashboard-D_u44qZd.css"
   ],
   "resources/js/pages/FeaturesPage.vue": [
     "/build/assets/FeaturesPage-wVsTXPgA.js",
@@ -395,12 +395,12 @@
     "/build/assets/Orders-xv6meU4J.css"
   ],
   "resources/js/pages/POS.vue": [
-    "/build/assets/POS-B9wxd52D.js",
-    "/build/assets/POS-DEv-RP-Z.css"
+    "/build/assets/POS-CuxQIo_U.js",
+    "/build/assets/POS-DRiDp4cC.css"
   ],
-  "resources/js/pages/POS.vue?vue&type=style&index=0&scoped=891c1229&lang.css": [
-    "/build/assets/POS-B9wxd52D.js",
-    "/build/assets/POS-DEv-RP-Z.css"
+  "resources/js/pages/POS.vue?vue&type=style&index=0&scoped=9922b15d&lang.css": [
+    "/build/assets/POS-CuxQIo_U.js",
+    "/build/assets/POS-DRiDp4cC.css"
   ],
   "resources/js/pages/Places.vue": [
     "/build/assets/Places-CuB_LHnl.js"

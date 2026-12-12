@@ -420,36 +420,17 @@
         </div>
         <div class="data-table-wrap">
           <div v-if="quickOrderLine.length" class="report-inline-chart">
-            <p class="chart-caption">Order value sequence · Today</p>
-            <svg class="quick-line-chart" viewBox="0 0 620 150" role="img" aria-label="Order values today">
-              <line v-for="tick in quickLineTicks" :key="tick.y" x1="34" :y1="tick.y" x2="610" :y2="tick.y" class="trend-chart__grid" />
-              <circle v-for="point in quickOrderLine" :key="point.id" :cx="point.x" :cy="point.y" :r="point.radius" class="quick-scatter__point"><title>Order #{{ point.id }}: {{ money(point.value) }}</title></circle>
-              <text v-for="label in quickLineLabels" :key="label.id" :x="label.x" y="145" text-anchor="middle" class="trend-chart__tick">#{{ label.id }}</text>
-              <text x="30" y="12" text-anchor="end" class="trend-chart__tick">{{ compactMoney(quickLineMax) }}</text>
+            <p class="chart-caption">Order value sequence · Today · latest {{ quickOrderLine.length }} orders</p>
+            <svg class="quick-line-chart" viewBox="0 0 620 190" role="img" aria-label="Today's order values as a line chart">
+              <line v-for="tick in quickLineTicks" :key="tick.y" x1="42" :y1="tick.y" x2="610" :y2="tick.y" class="trend-chart__grid" />
+              <text v-for="tick in quickLineTicks" :key="`label-${tick.y}`" x="36" :y="tick.y + 4" text-anchor="end" class="trend-chart__tick">{{ compactMoney(tick.value) }}</text>
+              <path :d="quickLineArea" class="quick-line-chart__area" />
+              <polyline :points="quickLinePoints" class="quick-line-chart__line" />
+              <circle v-for="point in quickOrderLine" :key="point.id" :cx="point.x" :cy="point.y" r="3.5" class="quick-line-chart__dot"><title>Order #{{ point.id }}: {{ money(point.value) }}</title></circle>
+              <text v-for="label in quickLineLabels" :key="label.id" :x="label.x" y="178" text-anchor="middle" class="trend-chart__tick">#{{ label.id }}</text>
             </svg>
           </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th style="text-align: right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="reportsLoading"><td colspan="4" class="data-table__empty">Loading…</td></tr>
-              <tr v-else-if="!quickReport.length">
-                <td colspan="4" class="data-table__empty">No orders today.</td>
-              </tr>
-              <tr v-for="o in quickReport" :key="o.id">
-                <td>#{{ o.id }}</td>
-                <td>{{ o.customer?.name || "Guest" }}</td>
-                <td>{{ typeLabel(o.type) }}</td>
-                <td class="money" style="text-align: right">{{ money(o.grand_total) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="data-table__empty">{{ reportsLoading ? 'Loading…' : 'No orders today.' }}</div>
         </div>
       </div>
 
@@ -458,35 +439,17 @@
         <div class="ui-card-header">Top 10 Deals — Today</div>
         <div class="data-table-wrap">
           <div v-if="topTenRankGraph.length" class="report-inline-chart">
-            <p class="chart-caption">Order value ranking · shown orders</p>
-            <div class="rank-chart">
-              <div v-for="row in topTenRankGraph" :key="row.id" class="rank-chart__row">
-                <span class="rank-chart__label">#{{ row.id }}</span>
-                <span class="rank-chart__track"><i :style="{ left: `${row.percent}%` }"></i></span>
-                <strong>{{ compactMoney(row.value) }}</strong>
-              </div>
-            </div>
+            <p class="chart-caption">Order value ranking · top {{ topTenRankGraph.length }} today</p>
+            <svg class="top-ten-chart" viewBox="0 0 620 230" role="img" aria-label="Top 10 order values today as a bar chart">
+              <line v-for="tick in topTenTicks" :key="tick.y" x1="42" :y1="tick.y" x2="610" :y2="tick.y" class="trend-chart__grid" />
+              <text v-for="tick in topTenTicks" :key="`label-${tick.y}`" x="36" :y="tick.y + 4" text-anchor="end" class="trend-chart__tick">{{ compactMoney(tick.value) }}</text>
+              <g v-for="bar in topTenRankGraph" :key="bar.id">
+                <rect :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" rx="2" class="top-ten-chart__bar"><title>Order #{{ bar.id }}: {{ money(bar.value) }}</title></rect>
+                <text :x="bar.x + bar.width / 2" y="218" text-anchor="middle" class="trend-chart__tick">#{{ bar.id }}</text>
+              </g>
+            </svg>
           </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th style="text-align: right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="reportsLoading"><td colspan="3" class="data-table__empty">Loading…</td></tr>
-              <tr v-else-if="!topTen.length">
-                <td colspan="3" class="data-table__empty">No orders today.</td>
-              </tr>
-              <tr v-for="o in topTen" :key="o.id">
-                <td>#{{ o.id }}</td>
-                <td>{{ o.customer?.name || "Guest" }}</td>
-                <td class="money" style="text-align: right">{{ money(o.grand_total) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="data-table__empty">{{ reportsLoading ? 'Loading…' : 'No orders today.' }}</div>
         </div>
       </div>
     </div>
@@ -731,12 +694,20 @@ const quickOrderLine = computed(() => {
   return orders.map((order, index) => ({
     id: order.id,
     value: Number(order.grand_total) || 0,
-    x: orders.length === 1 ? 322 : 34 + index * (576 / (orders.length - 1)),
-    y: 124 - (Number(order.grand_total) || 0) / quickLineMax.value * 100,
-    radius: 4 + Math.sqrt((Number(order.grand_total) || 0) / quickLineMax.value) * 5,
+    x: orders.length === 1 ? 326 : 42 + index * (568 / (orders.length - 1)),
+    y: 150 - (Number(order.grand_total) || 0) / quickLineMax.value * 125,
   }));
 });
-const quickLineTicks = computed(() => [24, 74, 124].map(y => ({ y })));
+const quickLinePoints = computed(() => quickOrderLine.value.map(point => `${point.x},${point.y}`).join(' '));
+const quickLineArea = computed(() => {
+  const points = quickOrderLine.value;
+  if (!points.length) return '';
+  return `M ${points[0].x},150 L ${points.map(point => `${point.x},${point.y}`).join(' L ')} L ${points[points.length - 1].x},150 Z`;
+});
+const quickLineTicks = computed(() => [0, 1, 2, 3].map(index => ({
+  y: 150 - index * 42,
+  value: quickLineMax.value * index / 3,
+})));
 const quickLineLabels = computed(() => {
   const points = quickOrderLine.value;
   if (points.length <= 4) return points;
@@ -746,8 +717,16 @@ const topTenRankGraph = computed(() => {
   const rows = topTen.value.map(order => ({ id: order.id, value: Number(order.grand_total) || 0 }))
     .sort((a, b) => b.value - a.value).slice(0, 10);
   const max = Math.max(...rows.map(row => row.value), 1);
-  return rows.map(row => ({ ...row, percent: Math.max(3, Math.round(row.value / max * 100)) }));
+  return rows.map((row, index) => {
+    const height = row.value / max * 165;
+    return { ...row, x: 52 + index * 55, y: 190 - height, width: 34, height };
+  });
 });
+const topTenMax = computed(() => Math.max(...topTen.value.map(order => Number(order.grand_total) || 0), 1));
+const topTenTicks = computed(() => [0, 1, 2, 3, 4].map(index => ({
+  y: 190 - index * 41,
+  value: topTenMax.value * index / 4,
+})));
 const ORDER_TYPE_COLORS = { Dining: '#f04b2c', Delivery: '#84cc16', 'On the way': '#818cf8' };
 const deletedTimeline = computed(() => deletedOrders.value.map(order => {
   const date = new Date(order.deleted_at);
@@ -1178,7 +1157,12 @@ const exportData = () => {
 .category-share__donut strong { color:var(--text); font-size:.93rem; }
 .category-share__donut span { color:var(--text-muted); font-size:.62rem; }
 .category-share__legend li>strong { flex:0 0 auto; color:var(--text); font-variant-numeric:tabular-nums; }
-.quick-line-chart { display:block; width:100%; height:auto; margin-top:12px; overflow:visible; }
+.quick-line-chart,.top-ten-chart { display:block; width:100%; min-width:480px; height:auto; margin-top:12px; overflow:visible; }
+.quick-line-chart__area { fill:color-mix(in srgb, var(--brand) 15%, transparent); }
+.quick-line-chart__line { fill:none; stroke:var(--brand); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.quick-line-chart__dot { fill:var(--brand); stroke:var(--surface); stroke-width:2; }
+.top-ten-chart__bar { fill:#5b9fa5; transition:opacity .16s ease; }
+.top-ten-chart__bar:hover { opacity:.75; }
 .quick-scatter__point { fill:#f04b2c; fill-opacity:.78; stroke:var(--surface); stroke-width:2; transition:r .2s ease,fill-opacity .2s ease; }
 .quick-scatter__point:hover { fill-opacity:1; }
 .rank-chart { display:grid; gap:13px; padding:10px 0 2px; }

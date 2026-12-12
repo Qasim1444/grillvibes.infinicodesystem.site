@@ -441,31 +441,20 @@
 
     <Modal v-model="showQuickReport" title="Quick Report — Today" width="820px">
       <div class="pos-report-card">
-        <div class="pos-report-table-wrap">
-          <table class="pos-report-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="!quickReport.length">
-                <td colspan="5" class="pos-report-empty">No orders today.</td>
-              </tr>
-              <tr v-for="order in quickReport" :key="`quick-${order.id}`">
-                <td>#{{ order.id }}</td>
-                <td>{{ order.customer?.name || "Guest" }}</td>
-                <td>{{ orderType(order.type) }}</td>
-                <td><span class="pos-status">{{ statusLabel(order.status) }}</span></td>
-                <td class="pos-report-money">{{ money(order.grand_total) }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <p class="pos-chart-summary">{{ quickReport.length }} orders · {{ money(reportTotal(quickReport)) }} total sales</p>
+        <div v-if="quickReport.length" class="pos-chart-wrap">
+          <svg class="pos-line-chart" viewBox="0 0 720 250" role="img" aria-label="Today's order totals by order">
+            <line v-for="y in [40, 95, 150, 205]" :key="y" x1="54" :y1="y" x2="700" :y2="y" class="pos-chart-grid" />
+            <text v-for="tick in quickChartTicks" :key="tick.y" x="45" :y="tick.y + 4" text-anchor="end" class="pos-chart-axis">{{ money(tick.value) }}</text>
+            <path :d="quickChartArea" class="pos-chart-area" />
+            <polyline :points="quickChartPoints" class="pos-chart-line" />
+            <g v-for="point in quickChartData" :key="point.id">
+              <circle :cx="point.x" :cy="point.y" r="4" class="pos-chart-dot"><title>Order #{{ point.id }}: {{ money(point.amount) }}</title></circle>
+              <text :x="point.x" y="230" text-anchor="middle" class="pos-chart-axis">#{{ point.id }}</text>
+            </g>
+          </svg>
         </div>
+        <div v-else class="pos-report-empty">No orders today.</div>
       </div>
       <template #footer>
         <button class="ui-btn ui-btn--ghost" type="button" @click="showQuickReport = false">Close</button>
@@ -481,29 +470,18 @@
 
     <Modal v-model="showTopTen" title="Top 10 Deals — Today" width="760px">
       <div class="pos-report-card">
-        <div class="pos-report-table-wrap">
-          <table class="pos-report-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="!topTen.length">
-                <td colspan="4" class="pos-report-empty">No top deals today.</td>
-              </tr>
-              <tr v-for="order in topTen" :key="`top-${order.id}`">
-                <td>#{{ order.id }}</td>
-                <td>{{ order.customer?.name || "Guest" }}</td>
-                <td>{{ orderType(order.type) }}</td>
-                <td class="pos-report-money">{{ money(order.grand_total) }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <p class="pos-chart-summary">Highest value orders today · {{ topTen.length }} shown</p>
+        <div v-if="topTen.length" class="pos-chart-wrap">
+          <svg class="pos-bar-chart" viewBox="0 0 720 290" role="img" aria-label="Top 10 order totals today">
+            <line v-for="tick in topChartTicks" :key="tick.y" x1="54" :y1="tick.y" x2="700" :y2="tick.y" class="pos-chart-grid" />
+            <text v-for="tick in topChartTicks" :key="`label-${tick.y}`" x="45" :y="tick.y + 4" text-anchor="end" class="pos-chart-axis">{{ money(tick.value) }}</text>
+            <g v-for="bar in topChartData" :key="bar.id">
+              <rect :x="bar.x" :y="bar.y" width="38" :height="bar.height" rx="2" class="pos-chart-bar"><title>Order #{{ bar.id }}: {{ money(bar.amount) }}</title></rect>
+              <text :x="bar.x + 19" y="275" text-anchor="middle" class="pos-chart-axis">#{{ bar.id }}</text>
+            </g>
+          </svg>
         </div>
+        <div v-else class="pos-report-empty">No top deals today.</div>
       </div>
       <template #footer>
         <button class="ui-btn ui-btn--ghost" type="button" @click="showTopTen = false">Close</button>
@@ -601,6 +579,40 @@ const categories = computed(() => props.categories);
 const places = computed(() => props.places);
 const quickReport = computed(() => props.quickReport);
 const topTen = computed(() => props.topTen);
+const reportTotal = (orders) => orders.reduce((sum, order) => sum + num(order.grand_total), 0);
+const quickChartData = computed(() => {
+  const orders = [...quickReport.value].sort((a, b) => new Date(a.order_datetime) - new Date(b.order_datetime));
+  const max = Math.max(...orders.map(o => num(o.grand_total)), 1);
+  const step = orders.length > 1 ? 646 / (orders.length - 1) : 0;
+  return orders.map((order, i) => ({
+    id: order.id,
+    amount: num(order.grand_total),
+    x: orders.length > 1 ? 54 + i * step : 377,
+    y: 205 - (num(order.grand_total) / max) * 165,
+  }));
+});
+const quickChartPoints = computed(() => quickChartData.value.map(p => `${p.x},${p.y}`).join(" "));
+const quickChartArea = computed(() => {
+  const points = quickChartData.value;
+  if (!points.length) return "";
+  return `M ${points[0].x},205 L ${points.map(p => `${p.x},${p.y}`).join(" L ")} L ${points[points.length - 1].x},205 Z`;
+});
+const quickChartTicks = computed(() => {
+  const max = Math.max(...quickReport.value.map(o => num(o.grand_total)), 1);
+  return [0, 1, 2, 3].map(i => ({ y: 205 - i * 55, value: max * i / 3 }));
+});
+const topChartData = computed(() => {
+  const orders = [...topTen.value].sort((a, b) => num(b.grand_total) - num(a.grand_total));
+  const max = Math.max(...orders.map(o => num(o.grand_total)), 1);
+  return orders.map((order, i) => {
+    const height = (num(order.grand_total) / max) * 205;
+    return { id: order.id, amount: num(order.grand_total), x: 64 + i * 63, y: 250 - height, height };
+  });
+});
+const topChartTicks = computed(() => {
+  const max = Math.max(...topTen.value.map(o => num(o.grand_total)), 1);
+  return [0, 1, 2, 3, 4].map(i => ({ y: 250 - i * 51, value: max * i / 4 }));
+});
 // Props arrive with the page, so there's never a loading state after mount.
 const itemsLoading = ref(false);
 const loadError = ref("");
@@ -1142,6 +1154,65 @@ const placeOrder = () => {
 
 .pos-report-card {
   overflow: hidden;
+  padding: 12px 16px 4px;
+}
+
+.pos-chart-summary {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.pos-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pos-line-chart,
+.pos-bar-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  overflow: visible;
+}
+
+.pos-chart-grid {
+  stroke: var(--border);
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+.pos-chart-axis {
+  fill: var(--text-soft);
+  font-size: 10px;
+}
+
+.pos-chart-area {
+  fill: color-mix(in srgb, var(--brand) 13%, transparent);
+}
+
+.pos-chart-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pos-chart-dot {
+  fill: var(--brand);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.pos-chart-bar {
+  fill: #5b9fa5;
+  transition: opacity 160ms ease;
+}
+
+.pos-chart-bar:hover {
+  opacity: 0.75;
 }
 
 .pos-report-table-wrap {
