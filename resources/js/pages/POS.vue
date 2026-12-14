@@ -29,6 +29,23 @@
       </div>
     </Transition>
 
+    <section class="pos-report-actions ui-card">
+      <div>
+        <h2>POS Reports</h2>
+        <p>Open today’s quick report or top deals without leaving POS.</p>
+      </div>
+      <div class="pos-report-actions__buttons">
+        <button class="ui-btn ui-btn--ghost" type="button" @click="showQuickReport = true">
+          Quick Report — Today
+          <span class="pos-report-count">{{ quickReport.length }}</span>
+        </button>
+        <button class="ui-btn ui-btn--ghost" type="button" @click="showTopTen = true">
+          Top 10 Deals — Today
+          <span class="pos-report-count">{{ topTen.length }}</span>
+        </button>
+      </div>
+    </section>
+
     <div class="pos-layout">
       <!-- ── Menu ─────────────────────────────────────────────── -->
       <div class="pos-menu">
@@ -421,23 +438,6 @@
         </div>
       </div>
     </div>
-
-    <section class="pos-report-actions ui-card">
-      <div>
-        <h2>POS Reports</h2>
-        <p>Open today’s quick report or top deals without leaving POS.</p>
-      </div>
-      <div class="pos-report-actions__buttons">
-        <button class="ui-btn ui-btn--ghost" type="button" @click="showQuickReport = true">
-          Quick Report — Today
-          <span class="pos-report-count">{{ quickReport.length }}</span>
-        </button>
-        <button class="ui-btn ui-btn--ghost" type="button" @click="showTopTen = true">
-          Top 10 Deals — Today
-          <span class="pos-report-count">{{ topTen.length }}</span>
-        </button>
-      </div>
-    </section>
 
     <Modal v-model="showQuickReport" title="Quick Report — Today" width="820px">
       <div class="pos-report-card">
