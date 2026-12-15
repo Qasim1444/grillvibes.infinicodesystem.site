@@ -130,7 +130,7 @@
           <tr>
             <th style="width:36%">Ingredient</th>
             <th style="width:18%">Quantity</th>
-            <th style="width:18%">Unit Cost</th>
+            <th style="width:28%">Unit Cost</th>
             <th class="po__right">Line Total</th>
             <th style="width:40px"></th>
           </tr>
@@ -141,7 +141,7 @@
           </tr>
           <tr v-for="(line, i) in form.lines" :key="i">
             <td>
-              <select v-model="line.ingredient_id" class="ui-input">
+              <select v-model="line.ingredient_id" class="ui-input" @change="onIngredientChange(line)">
                 <option value="">Select…</option>
                 <option v-for="ing in props.ingredients" :key="ing.id" :value="ing.id">{{ ing.name }}</option>
               </select>
@@ -153,7 +153,18 @@
                 <span class="po__unit">{{ unitOf(line.ingredient_id) }}</span>
               </div>
             </td>
-            <td><input v-model.number="line.unit_cost" type="number" step="0.01" min="0" class="ui-input" /></td>
+            <td>
+              <div class="po__cost-input">
+                <input v-model.number="line.unit_cost" type="number" step="0.01" min="0" class="ui-input" aria-label="Cost amount" />
+                <span>per</span>
+                <select v-model="line.cost_unit" class="ui-input" aria-label="Unit cost measuring unit">
+                  <option v-for="unit in costUnitsFor(line.ingredient_id)" :key="unit" :value="unit">{{ unit }}</option>
+                </select>
+              </div>
+              <small v-if="line.cost_unit && line.cost_unit !== unitOf(line.ingredient_id)" class="po__cost-hint">
+                Saved as {{ fmt(normalizedUnitCost(line)) }} per {{ unitOf(line.ingredient_id) }}
+              </small>
+            </td>
             <td class="po__right"><strong>{{ fmt(lineTotal(line)) }}</strong></td>
             <td><button class="ui-btn ui-btn--danger ui-btn--sm" title="Remove line" @click="removeLine(i)">×</button></td>
           </tr>
@@ -174,8 +185,8 @@
       <FormField v-model="form.notes" label="Notes" type="textarea" :error="form.errors.notes" />
 
       <p class="po__hint">
-        Saved as a draft — it commits nothing until you send it. Unit costs here are what you expect to pay; the price that
-        actually values your stock is the one on the delivery invoice.
+        Enter the supplier price per the selected measuring unit. Totals convert to the ingredient's stock unit. Saved as
+        a draft — it commits nothing until you send it; the delivery invoice price values stock when received.
       </p>
 
       <template #footer>
@@ -205,7 +216,7 @@
               <th class="po__right">Ordered</th>
               <th class="po__right">Received</th>
               <th class="po__right">Outstanding</th>
-              <th class="po__right">Unit Cost</th>
+              <th class="po__right">Cost / Stock Unit</th>
               <th class="po__right">Line Total</th>
             </tr>
           </thead>
@@ -215,7 +226,7 @@
               <td class="po__right">{{ qty(line.quantity) }} {{ line.unit }}</td>
               <td class="po__right">{{ qty(line.received_qty) }}</td>
               <td class="po__right" :class="line.outstanding_qty > 0 ? 'po__warn' : 'po__muted'">{{ qty(line.outstanding_qty) }}</td>
-              <td class="po__right po__muted">{{ fmt(line.unit_cost) }}</td>
+              <td class="po__right po__muted">{{ fmt(line.unit_cost) }} / {{ line.unit }}</td>
               <td class="po__right"><strong>{{ fmt(line.line_total) }}</strong></td>
             </tr>
           </tbody>
@@ -261,6 +272,7 @@ import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
+import { costPerStockUnit, costUnitOptions } from '../../utils/measurementUnits.js';
 
 defineOptions({ layout: AdminLayout });
 const { can } = usePermissions();
@@ -305,7 +317,7 @@ const form = useForm({ id: null, vendor_id: '', expected_at: '', notes: '', line
 
 const openCreate = () => {
   form.reset(); form.clearErrors();
-  form.lines = [{ ingredient_id: '', quantity: null, unit_cost: null }];
+  form.lines = [{ ingredient_id: '', quantity: null, unit_cost: null, cost_unit: '' }];
   editingNumber.value = '';
   showForm.value = true;
 };
@@ -320,12 +332,13 @@ const openEdit = row => {
     ingredient_id: l.ingredient_id,
     quantity: l.quantity,
     unit_cost: l.unit_cost,
+    cost_unit: l.unit,
   }));
   editingNumber.value = row.po_number;
   showForm.value = true;
 };
 
-const addLine = () => form.lines.push({ ingredient_id: '', quantity: null, unit_cost: null });
+const addLine = () => form.lines.push({ ingredient_id: '', quantity: null, unit_cost: null, cost_unit: '' });
 const removeLine = i => form.lines.splice(i, 1);
 
 const validLines = computed(() => form.lines.filter(l => l.ingredient_id && Number(l.quantity) > 0));
@@ -334,7 +347,7 @@ const save = () => {
   const lines = validLines.value.map(l => ({
     ingredient_id: l.ingredient_id,
     quantity: l.quantity,
-    unit_cost: Number(l.unit_cost || 0),
+    unit_cost: normalizedUnitCost(l),
   }));
 
   const opts = { preserveScroll: true, onSuccess: () => (showForm.value = false) };
@@ -387,8 +400,14 @@ const ingredientMap = computed(() => {
   return map;
 });
 const unitOf = id => ingredientMap.value[id]?.unit ?? '';
+const costUnitsFor = id => costUnitOptions(unitOf(id));
+const onIngredientChange = line => {
+  const units = costUnitsFor(line.ingredient_id);
+  if (!units.includes(line.cost_unit)) line.cost_unit = units[0] ?? unitOf(line.ingredient_id);
+};
+const normalizedUnitCost = line => costPerStockUnit(line.unit_cost, line.cost_unit || unitOf(line.ingredient_id), unitOf(line.ingredient_id));
 
-const lineTotal = line => Math.round(Number(line.quantity || 0) * Number(line.unit_cost || 0) * 100) / 100;
+const lineTotal = line => Math.round(Number(line.quantity || 0) * normalizedUnitCost(line) * 100) / 100;
 const orderTotal = computed(() => Math.round(form.lines.reduce((sum, l) => sum + lineTotal(l), 0) * 100) / 100);
 
 const selectedVendorTerms = computed(() =>
@@ -440,6 +459,9 @@ const fmtDate = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-PK', {
 .po__table tfoot td { border-bottom: 0; padding-top: 10px; }
 .po__empty   { text-align: center; padding: 18px 8px; }
 .po__qty     { display: flex; align-items: center; gap: 6px; }
+.po__cost-input { display: grid; grid-template-columns: minmax(54px, 1fr) auto minmax(72px, .8fr); align-items: center; gap: 5px; }
+.po__cost-input > span { color: var(--text-soft); font-size: .72rem; }
+.po__cost-hint { display: block; margin-top: 4px; color: var(--text-soft); font-size: .68rem; line-height: 1.3; }
 .po__unit    { font-size: 0.74rem; color: var(--text-soft); white-space: nowrap; }
 .po__add     { margin: 12px 0 16px; }
 .po__err     { color: var(--danger, #dc2626); font-size: 0.74rem; display: block; margin-top: 4px; }

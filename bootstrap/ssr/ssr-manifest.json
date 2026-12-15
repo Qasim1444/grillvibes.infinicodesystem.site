@@ -414,20 +414,20 @@
     "/build/assets/PricingPage-BT74JQpA.css"
   ],
   "resources/js/pages/Procurement/GoodsReceipts.vue": [
-    "/build/assets/GoodsReceipts-D2eQpi9K.js",
-    "/build/assets/GoodsReceipts-CeckZUfB.css"
+    "/build/assets/GoodsReceipts-Cme9cavr.js",
+    "/build/assets/GoodsReceipts-JK9Polu_.css"
   ],
-  "resources/js/pages/Procurement/GoodsReceipts.vue?vue&type=style&index=0&scoped=124657af&lang.css": [
-    "/build/assets/GoodsReceipts-D2eQpi9K.js",
-    "/build/assets/GoodsReceipts-CeckZUfB.css"
+  "resources/js/pages/Procurement/GoodsReceipts.vue?vue&type=style&index=0&scoped=caade62c&lang.css": [
+    "/build/assets/GoodsReceipts-Cme9cavr.js",
+    "/build/assets/GoodsReceipts-JK9Polu_.css"
   ],
   "resources/js/pages/Procurement/PurchaseOrders.vue": [
-    "/build/assets/PurchaseOrders-BnUqRkhM.js",
-    "/build/assets/PurchaseOrders-DEKADuLD.css"
+    "/build/assets/PurchaseOrders-DCbi9JxM.js",
+    "/build/assets/PurchaseOrders-CJ9hjyfF.css"
   ],
-  "resources/js/pages/Procurement/PurchaseOrders.vue?vue&type=style&index=0&scoped=bfc1de83&lang.css": [
-    "/build/assets/PurchaseOrders-BnUqRkhM.js",
-    "/build/assets/PurchaseOrders-DEKADuLD.css"
+  "resources/js/pages/Procurement/PurchaseOrders.vue?vue&type=style&index=0&scoped=3366b798&lang.css": [
+    "/build/assets/PurchaseOrders-DCbi9JxM.js",
+    "/build/assets/PurchaseOrders-CJ9hjyfF.css"
   ],
   "resources/js/pages/Procurement/Vendors.vue": [
     "/build/assets/Vendors-BGWnza3_.js",
@@ -542,5 +542,8 @@
     "/build/assets/Customers-DK0H_hAD.js",
     "/build/assets/Customers-BJkA1Iq2.css"
   ],
-  "resources/js/ssr.js": []
+  "resources/js/ssr.js": [],
+  "resources/js/utils/measurementUnits.js": [
+    "/build/assets/measurementUnits-DYwiRfR2.js"
+  ]
 }

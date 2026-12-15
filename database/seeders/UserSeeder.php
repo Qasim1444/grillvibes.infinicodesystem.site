@@ -12,7 +12,7 @@ class UserSeeder extends Seeder
     {
         // Idempotent: won't fail or duplicate if the admin already exists.
         User::firstOrCreate(
-            ['email' => 'admin@gmail.com'],
+            ['email' => 'admin@grillvibes.infinicodesystem.site'],
             [
                 'name' => 'Admin',
                 'password' => Hash::make('12345678'),

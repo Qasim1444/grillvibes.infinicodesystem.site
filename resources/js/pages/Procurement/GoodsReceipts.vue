@@ -122,7 +122,7 @@
             <th style="width:32%">Ingredient</th>
             <th style="width:12%" class="gr__right">Ordered</th>
             <th style="width:18%">Received Qty</th>
-            <th style="width:18%">Unit Cost</th>
+            <th style="width:26%">Unit Cost</th>
             <th class="gr__right">Line Total</th>
             <th style="width:40px"></th>
           </tr>
@@ -135,7 +135,7 @@
           </tr>
           <tr v-for="(line, i) in form.lines" :key="i">
             <td>
-              <select v-model="line.ingredient_id" class="ui-input" :disabled="!!line.purchase_order_item_id">
+              <select v-model="line.ingredient_id" class="ui-input" :disabled="!!line.purchase_order_item_id" @change="onIngredientChange(line)">
                 <option value="">Select…</option>
                 <option v-for="ing in props.ingredients" :key="ing.id" :value="ing.id">{{ ing.name }}</option>
               </select>
@@ -153,7 +153,18 @@
               <span v-if="isShort(line)" class="gr__short">short by {{ qty(shortfall(line)) }}</span>
               <span v-else-if="isOver(line)" class="gr__over">over by {{ qty(-shortfall(line)) }}</span>
             </td>
-            <td><input v-model.number="line.unit_cost" type="number" step="0.01" min="0" class="ui-input" /></td>
+            <td>
+              <div class="gr__cost-input">
+                <input v-model.number="line.unit_cost" type="number" step="0.01" min="0" class="ui-input" aria-label="Cost amount" />
+                <span>per</span>
+                <select v-model="line.cost_unit" class="ui-input" aria-label="Unit cost measuring unit" :disabled="!!line.purchase_order_item_id">
+                  <option v-for="unit in costUnitsFor(line.ingredient_id)" :key="unit" :value="unit">{{ unit }}</option>
+                </select>
+              </div>
+              <small v-if="line.cost_unit && line.cost_unit !== unitOf(line.ingredient_id)" class="gr__cost-hint">
+                Saved as {{ fmt(normalizedUnitCost(line)) }} per {{ unitOf(line.ingredient_id) }}
+              </small>
+            </td>
             <td class="gr__right"><strong>{{ fmt(lineTotal(line)) }}</strong></td>
             <td><button class="ui-btn ui-btn--danger ui-btn--sm" title="Remove line" @click="removeLine(i)">×</button></td>
           </tr>
@@ -204,7 +215,7 @@
           <tr>
             <th>Ingredient</th>
             <th class="gr__right">Quantity</th>
-            <th class="gr__right">Unit Cost</th>
+            <th class="gr__right">Cost / Stock Unit</th>
             <th class="gr__right">Line Total</th>
           </tr>
         </thead>
@@ -255,7 +266,7 @@
             <tr v-for="(line, i) in viewing.lines" :key="i">
               <td>{{ line.name }}</td>
               <td class="gr__right">{{ qty(line.quantity) }} {{ line.unit }}</td>
-              <td class="gr__right gr__muted">{{ fmt(line.unit_cost) }}</td>
+              <td class="gr__right gr__muted">{{ fmt(line.unit_cost) }} / {{ line.unit }}</td>
               <td class="gr__right"><strong>{{ fmt(line.line_total) }}</strong></td>
             </tr>
           </tbody>
@@ -287,6 +298,7 @@ import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
+import { costPerStockUnit, costUnitOptions } from '../../utils/measurementUnits.js';
 
 defineOptions({ layout: AdminLayout });
 const { can } = usePermissions();
@@ -338,7 +350,7 @@ const openBook = (order = null) => {
   showBook.value = true;
 };
 
-const blankLine = () => ({ ingredient_id: '', purchase_order_item_id: null, quantity: null, unit_cost: null });
+const blankLine = () => ({ ingredient_id: '', purchase_order_item_id: null, quantity: null, unit_cost: null, cost_unit: '' });
 
 const fillFromOrder = order => {
   form.vendor_id = order.vendor_id;
@@ -347,6 +359,7 @@ const fillFromOrder = order => {
     purchase_order_item_id: l.purchase_order_item_id,
     quantity: l.quantity,
     unit_cost: l.unit_cost,
+    cost_unit: l.unit,
     ordered_qty: l.quantity,   // display only — what the order still expects
   }));
 };
@@ -370,7 +383,7 @@ const save = async () => {
     ingredient_id: l.ingredient_id,
     purchase_order_item_id: l.purchase_order_item_id ?? null,
     quantity: l.quantity,
-    unit_cost: Number(l.unit_cost || 0),
+    unit_cost: normalizedUnitCost(l),
   }));
 
   if (!(await confirmDialog('Post this receipt? Stock will be raised and the affected ingredients re-valued. Receipts cannot be edited afterwards.'))) return;
@@ -428,8 +441,14 @@ const ingredientMap = computed(() => {
   return map;
 });
 const unitOf = id => ingredientMap.value[id]?.unit ?? '';
+const costUnitsFor = id => costUnitOptions(unitOf(id));
+const onIngredientChange = line => {
+  const units = costUnitsFor(line.ingredient_id);
+  if (!units.includes(line.cost_unit)) line.cost_unit = units[0] ?? unitOf(line.ingredient_id);
+};
+const normalizedUnitCost = line => costPerStockUnit(line.unit_cost, line.cost_unit || unitOf(line.ingredient_id), unitOf(line.ingredient_id));
 
-const lineTotal = line => Math.round(Number(line.quantity || 0) * Number(line.unit_cost || 0) * 100) / 100;
+const lineTotal = line => Math.round(Number(line.quantity || 0) * normalizedUnitCost(line) * 100) / 100;
 const deliveryTotal = computed(() => Math.round(form.lines.reduce((sum, l) => sum + lineTotal(l), 0) * 100) / 100);
 const outstandingValue = order => Math.round(order.lines.reduce((sum, l) => sum + l.quantity * l.unit_cost, 0) * 100) / 100;
 
@@ -488,6 +507,9 @@ const fmtDate = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-PK', {
 .gr__table tfoot td { border-bottom: 0; padding-top: 10px; }
 .gr__empty   { text-align: center; padding: 18px 8px; }
 .gr__qty     { display: flex; align-items: center; gap: 6px; }
+.gr__cost-input { display: grid; grid-template-columns: minmax(54px, 1fr) auto minmax(72px, .8fr); align-items: center; gap: 5px; }
+.gr__cost-input > span { color: var(--text-soft); font-size: .72rem; }
+.gr__cost-hint { display: block; margin-top: 4px; color: var(--text-soft); font-size: .68rem; line-height: 1.3; }
 .gr__unit    { font-size: 0.74rem; color: var(--text-soft); white-space: nowrap; }
 .gr__short   { display: block; font-size: 0.7rem; color: var(--warning, #d97706); margin-top: 3px; }
 .gr__over    { display: block; font-size: 0.7rem; color: var(--brand, #6366f1); margin-top: 3px; }
