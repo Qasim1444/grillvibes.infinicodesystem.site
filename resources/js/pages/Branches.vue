@@ -55,7 +55,7 @@
       <FormField v-model="form.name" label="Name" placeholder="Branch name" :error="form.errors.name" />
       <FormField v-model="form.address" label="Address" placeholder="Street address" :error="form.errors.address" />
       <FormField v-model="form.phone" label="Phone" type="tel" placeholder="Contact number" :error="form.errors.phone" />
-      <FormField v-model="form.manager_name" label="Manager" placeholder="Manager name" :error="form.errors.manager_name" />
+      <SearchSelect v-model="form.manager_name" label="Manager" :options="managerOptions" :fallback-label="form.manager_name" :error="form.errors.manager_name" />
 
       <FormField v-model="form.status" label="Status" type="select" :error="form.errors.status">
         <option :value="true">Active</option>
@@ -118,6 +118,7 @@ import PageHeader from "../components/ui/PageHeader.vue";
 import DataTable from "../components/ui/DataTable.vue";
 import Pagination from "../components/ui/Pagination.vue";
 import Modal from "../components/ui/Modal.vue";
+import SearchSelect from "../components/ui/SearchSelect.vue";
 import FormField from "../components/ui/FormField.vue";
 import { usePermissions } from "../composables/usePermissions";
 
@@ -126,6 +127,7 @@ defineOptions({ layout: AdminLayout });
 const { can } = usePermissions();
 
 const props = defineProps({
+  users: { type: Array, default: () => [] },
   branches: {
     type: Object,
     default: () => ({ data: [] }),
@@ -135,6 +137,8 @@ const props = defineProps({
     default: () => ({ search: "" }),
   },
 });
+
+const managerOptions = computed(() => props.users.map(user => ({ value: user.name, label: user.name })));
 
 const columns = [
   { key: "name", label: "Name" },

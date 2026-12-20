@@ -70,22 +70,9 @@
         :error="form.errors.name"
       />
 
-      <FormField
-        v-model="form.branch_id"
-        label="Branch"
-        type="select"
-        :error="form.errors.branch_id"
-      >
-        <option value="">— select branch —</option>
-
-        <option
-          v-for="branch in props.branches"
-          :key="branch.id"
-          :value="branch.id"
-        >
-          {{ branch.name }}
-        </option>
-      </FormField>
+      <SearchSelect v-model="form.branch_id" label="Branch"
+        :options="props.branches.map(item => ({ value: item.id, label: item.name }))"
+        :error="form.errors.branch_id" />
 
       <FormField
         v-model="form.status"
@@ -120,6 +107,7 @@
 </template>
 
 <script setup>
+import SearchSelect from "../components/ui/SearchSelect.vue";
 import { confirmDialog } from "../composables/useNotifications";
 import { computed, ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";

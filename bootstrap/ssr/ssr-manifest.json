@@ -72,6 +72,14 @@
     "/build/assets/Pagination-CHJUzz_w.js",
     "/build/assets/Pagination-Bq-lfi9a.css"
   ],
+  "resources/js/components/ui/SearchSelect.vue": [
+    "/build/assets/SearchSelect-CEH6TQzz.js",
+    "/build/assets/SearchSelect-Dkoiu44d.css"
+  ],
+  "resources/js/components/ui/SearchSelect.vue?vue&type=style&index=0&scoped=6185956e&lang.css": [
+    "/build/assets/SearchSelect-CEH6TQzz.js",
+    "/build/assets/SearchSelect-Dkoiu44d.css"
+  ],
   "resources/js/components/ui/StatCard.vue": [
     "/build/assets/StatCard-C81bFHCl.js",
     "/build/assets/StatCard-D_CuVyvJ.css"
@@ -140,7 +148,7 @@
     "/build/assets/Blog-CjywagFf.css"
   ],
   "resources/js/pages/Branches.vue": [
-    "/build/assets/Branches-BI0e-fse.js"
+    "/build/assets/Branches-BqNvaxxi.js"
   ],
   "resources/js/pages/CRM/Discounts.vue": [
     "/build/assets/Discounts-D-TbbUBd.js",
@@ -237,12 +245,12 @@
     "/build/assets/FoodCategories-DNwB9o-q.js"
   ],
   "resources/js/pages/FoodItems.vue": [
-    "/build/assets/FoodItems-4A0yd9mr.js",
-    "/build/assets/FoodItems-wcKTTIDB.css"
+    "/build/assets/FoodItems-xWKtk4qd.js",
+    "/build/assets/FoodItems-BZJ-zCAo.css"
   ],
-  "resources/js/pages/FoodItems.vue?vue&type=style&index=0&scoped=24acbb62&lang.css": [
-    "/build/assets/FoodItems-4A0yd9mr.js",
-    "/build/assets/FoodItems-wcKTTIDB.css"
+  "resources/js/pages/FoodItems.vue?vue&type=style&index=0&scoped=970dd489&lang.css": [
+    "/build/assets/FoodItems-xWKtk4qd.js",
+    "/build/assets/FoodItems-BZJ-zCAo.css"
   ],
   "resources/js/pages/ForgotPassword.vue": [
     "/build/assets/ForgotPassword-C9ypn_rn.js"
@@ -275,20 +283,20 @@
     "/build/assets/Designations-5zi-qdiq.js"
   ],
   "resources/js/pages/HR/Employees.vue": [
-    "/build/assets/Employees-C5IqK1pP.js",
-    "/build/assets/Employees-B3dCWvgg.css"
+    "/build/assets/Employees-BgC2Pe4f.js",
+    "/build/assets/Employees-C9QkkK69.css"
   ],
-  "resources/js/pages/HR/Employees.vue?vue&type=style&index=0&scoped=317ed22c&lang.css": [
-    "/build/assets/Employees-C5IqK1pP.js",
-    "/build/assets/Employees-B3dCWvgg.css"
+  "resources/js/pages/HR/Employees.vue?vue&type=style&index=0&scoped=0cfdd1f1&lang.css": [
+    "/build/assets/Employees-BgC2Pe4f.js",
+    "/build/assets/Employees-C9QkkK69.css"
   ],
   "resources/js/pages/HR/Leaves.vue": [
-    "/build/assets/Leaves-C2pzALCH.js",
-    "/build/assets/Leaves-DR3_xn22.css"
+    "/build/assets/Leaves-DmKz71hv.js",
+    "/build/assets/Leaves-BSDoflPq.css"
   ],
-  "resources/js/pages/HR/Leaves.vue?vue&type=style&index=0&scoped=443d6ef9&lang.css": [
-    "/build/assets/Leaves-C2pzALCH.js",
-    "/build/assets/Leaves-DR3_xn22.css"
+  "resources/js/pages/HR/Leaves.vue?vue&type=style&index=0&scoped=6c0fb301&lang.css": [
+    "/build/assets/Leaves-DmKz71hv.js",
+    "/build/assets/Leaves-BSDoflPq.css"
   ],
   "resources/js/pages/HR/Loans.vue": [
     "/build/assets/Loans-BDiM-zC1.js",
@@ -299,12 +307,12 @@
     "/build/assets/Loans-EDs4fhR9.css"
   ],
   "resources/js/pages/HR/Overtime.vue": [
-    "/build/assets/Overtime-A7fsh2x5.js",
-    "/build/assets/Overtime-BPlNel3K.css"
+    "/build/assets/Overtime-D8zmgkEk.js",
+    "/build/assets/Overtime-7v7W7xNx.css"
   ],
-  "resources/js/pages/HR/Overtime.vue?vue&type=style&index=0&scoped=052877a0&lang.css": [
-    "/build/assets/Overtime-A7fsh2x5.js",
-    "/build/assets/Overtime-BPlNel3K.css"
+  "resources/js/pages/HR/Overtime.vue?vue&type=style&index=0&scoped=b9a05430&lang.css": [
+    "/build/assets/Overtime-D8zmgkEk.js",
+    "/build/assets/Overtime-7v7W7xNx.css"
   ],
   "resources/js/pages/HR/Payroll.vue": [
     "/build/assets/Payroll-CE-iRRIq.js",
@@ -403,7 +411,7 @@
     "/build/assets/POS-DiL62475.css"
   ],
   "resources/js/pages/Places.vue": [
-    "/build/assets/Places-CuB_LHnl.js"
+    "/build/assets/Places-BllkGbah.js"
   ],
   "resources/js/pages/PricingPage.vue": [
     "/build/assets/PricingPage-DN3Gr8cc.js",

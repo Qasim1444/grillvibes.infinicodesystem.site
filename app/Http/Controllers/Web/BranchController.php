@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\User;
 use App\Support\CurrentBranch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,7 @@ class BranchController extends Controller
 
         return Inertia::render('Branches', [
             'branches' => $branches,
+            'users' => User::query()->orderBy('name')->get(['id', 'name']),
             'filters' => ['search' => $search],
         ]);
     }

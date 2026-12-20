@@ -92,24 +92,9 @@
         :error="form.errors.name"
       />
 
-      <FormField
-        v-model="form.foodcategory_id"
-        label="Category"
-        type="select"
-        :error="form.errors.foodcategory_id"
-      >
-        <option value="" disabled>
-          Select a category
-        </option>
-
-        <option
-          v-for="cat in categories"
-          :key="cat.id"
-          :value="cat.id"
-        >
-          {{ cat.name }}
-        </option>
-      </FormField>
+      <SearchSelect v-model="form.foodcategory_id" label="Category"
+        :options="categories.map(item => ({ value: item.id, label: item.name }))"
+        :error="form.errors.foodcategory_id" />
 
       <FormField
         v-model="form.code"
@@ -199,6 +184,7 @@
 </template>
 
 <script setup>
+import SearchSelect from "../components/ui/SearchSelect.vue";
 import { confirmDialog } from "../composables/useNotifications";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { Link, router, useForm } from "@inertiajs/vue3";

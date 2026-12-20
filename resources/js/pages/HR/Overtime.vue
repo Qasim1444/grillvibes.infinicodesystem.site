@@ -93,10 +93,8 @@
     <Pagination :paginator="props.overtimes" :only="['overtimes']" />
 
     <Modal v-model="showModal" :title="form.id ? 'Edit Overtime' : 'Log Overtime'">
-      <FormField v-model="form.user_id" label="Employee" type="select" :error="form.errors.user_id">
-        <option value="">— select —</option>
-        <option v-for="e in props.employees" :key="e.id" :value="e.id">{{ e.name }}</option>
-      </FormField>
+      <SearchSelect v-model="form.user_id" label="Employee" :error="form.errors.user_id"
+        :options="[{ value: '', label: '— select —' }, ...props.employees.map(e => ({ value: e.id, label: e.name + (e.employee_code ? ' (' + e.employee_code + ')' : '') }))]" />
       <div class="ot__grid">
         <FormField v-model="form.date" label="Date" type="date" :error="form.errors.date" />
         <FormField v-model="form.hours" label="Hours" type="number" step="0.25" :error="form.errors.hours" />
@@ -131,6 +129,7 @@ import PageHeader from "../../components/ui/PageHeader.vue";
 import DataTable from "../../components/ui/DataTable.vue";
 import Pagination from "../../components/ui/Pagination.vue";
 import Modal from "../../components/ui/Modal.vue";
+import SearchSelect from "../../components/ui/SearchSelect.vue";
 import FormField from "../../components/ui/FormField.vue";
 import StatCard from "../../components/ui/StatCard.vue";
 import { usePermissions } from "../../composables/usePermissions";

@@ -66,18 +66,15 @@
           placeholder="e.g. EMP-014"
           :error="form.errors.employee_code"
         />
-        <FormField v-model="form.designation_id" label="Designation" type="select" :error="form.errors.designation_id">
-          <option value="">— none —</option>
-          <option v-for="d in props.designations" :key="d.id" :value="d.id">{{ d.name }}</option>
-        </FormField>
-        <FormField v-model="form.branch_id" label="Branch" type="select" :error="form.errors.branch_id">
-          <option value="">— none —</option>
-          <option v-for="b in props.branches" :key="b.id" :value="b.id">{{ b.name }}</option>
-        </FormField>
-        <FormField v-model="form.place_id" label="Place" type="select" :error="form.errors.place_id">
-          <option value="">— none —</option>
-          <option v-for="p in filteredPlaces" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.designation_id" label="Designation"
+          :options="[{ value: '', label: '— none —' }, ...props.designations.map(item => ({ value: item.id, label: item.name }))]"
+          :error="form.errors.designation_id" />
+        <SearchSelect v-model="form.branch_id" label="Branch"
+          :options="[{ value: '', label: '— none —' }, ...props.branches.map(item => ({ value: item.id, label: item.name }))]"
+          :error="form.errors.branch_id" />
+        <SearchSelect v-model="form.place_id" label="Place"
+          :options="[{ value: '', label: '— none —' }, ...filteredPlaces.map(item => ({ value: item.id, label: item.name }))]"
+          :error="form.errors.place_id" />
         <FormField v-model="form.phone" label="Phone" placeholder="Phone" :error="form.errors.phone" />
         <FormField v-model="form.cnic" label="CNIC / ID" placeholder="00000-0000000-0" :error="form.errors.cnic" />
         <FormField v-model="form.gender" label="Gender" type="select" :error="form.errors.gender">
@@ -146,6 +143,7 @@ import PageHeader from "../../components/ui/PageHeader.vue";
 import DataTable from "../../components/ui/DataTable.vue";
 import Pagination from "../../components/ui/Pagination.vue";
 import Modal from "../../components/ui/Modal.vue";
+import SearchSelect from "../../components/ui/SearchSelect.vue";
 import FormField from "../../components/ui/FormField.vue";
 import StatCard from "../../components/ui/StatCard.vue";
 import { usePermissions } from "../../composables/usePermissions";
