@@ -90,26 +90,16 @@
     <Modal v-model="showModal" :title="form.id ? 'Edit Expense' : 'New Expense'" width="720px">
       <FormField v-model="form.description" label="Description *" placeholder="e.g. October electricity bill" :error="form.errors.description" />
       <div class="form-grid-2">
-        <FormField v-model="form.category" label="Category *" type="select" :error="form.errors.category">
-          <option v-for="c in props.categories" :key="c" :value="c">{{ catLabel(c) }}</option>
-        </FormField>
-        <FormField v-model="form.branch_id" label="Branch" type="select" :error="form.errors.branch_id">
-          <option value="">Current Outlet</option>
-          <option v-for="branch in props.branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.category" label="Category *" :options="props.categories.map(c => ({ value: c, label: catLabel(c) }))" :error="form.errors.category" />
+        <SearchSelect v-model="form.branch_id" label="Branch" :options="[{ value: '', label: 'Current Outlet' }, ...props.branches.map(b => ({ value: b.id, label: b.name }))]" :error="form.errors.branch_id" />
         <FormField v-model="form.expense_date" label="Expense Date *" type="date" :error="form.errors.expense_date" />
         <FormField v-model.number="form.amount" label="Amount *" type="number" step="0.01" :error="form.errors.amount" />
-        <FormField v-model="form.paid_via" label="Paid Via *" type="select" :error="form.errors.paid_via">
-          <option v-for="p in props.paidVia" :key="p" :value="p">{{ paidViaLabel(p) }}</option>
-        </FormField>
+        <SearchSelect v-model="form.paid_via" label="Paid Via *" :options="props.paidVia.map(p => ({ value: p, label: paidViaLabel(p) }))" :error="form.errors.paid_via" />
         <FormField v-if="form.paid_via === 'petty_cash'" v-model="form.petty_cash_account_id" label="Petty-Cash Fund *" type="select" :error="form.errors.petty_cash_account_id">
           <option value="" disabled>Select fund</option>
           <option v-for="a in props.accounts" :key="a.id" :value="a.id">{{ a.name }}</option>
         </FormField>
-        <FormField v-model="form.vendor_id" label="Vendor" type="select" :error="form.errors.vendor_id">
-          <option value="">— None —</option>
-          <option v-for="v in props.vendors" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.vendor_id" label="Vendor" :options="[{ value: '', label: 'None' }, ...props.vendors.map(v => ({ value: v.id, label: v.name }))]" :error="form.errors.vendor_id" />
         <FormField v-model="form.payee" label="Payee" placeholder="Free-text (if no vendor)" :error="form.errors.payee" />
         <FormField v-model="form.reference" label="Reference / Bill No." :error="form.errors.reference" />
       </div>
@@ -133,6 +123,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

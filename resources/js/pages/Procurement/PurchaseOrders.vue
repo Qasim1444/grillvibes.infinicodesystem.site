@@ -116,10 +116,8 @@
     <!-- Create / Edit -->
     <Modal v-model="showForm" :title="form.id ? `Edit ${editingNumber}` : 'New Purchase Order'" width="900px">
       <div class="form-grid-2">
-        <FormField v-model="form.vendor_id" label="Vendor *" type="select" :error="form.errors.vendor_id">
-          <option value="">Select a vendor…</option>
-          <option v-for="v in props.vendors" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.vendor_id" label="Vendor *" :error="form.errors.vendor_id"
+          :options="[{ value: '', label: 'Select a vendor' }, ...props.vendors.map(v => ({ value: v.id, label: v.name }))]" />
         <FormField v-model="form.expected_at" label="Expected Delivery" type="date" :error="form.errors.expected_at" />
       </div>
 
@@ -141,10 +139,9 @@
           </tr>
           <tr v-for="(line, i) in form.lines" :key="i">
             <td>
-              <select v-model="line.ingredient_id" class="ui-input" @change="onIngredientChange(line)">
-                <option value="">Select…</option>
-                <option v-for="ing in props.ingredients" :key="ing.id" :value="ing.id">{{ ing.name }}</option>
-              </select>
+              <SearchSelect :model-value="line.ingredient_id" label="Ingredient"
+                @update:model-value="value => { line.ingredient_id = value; onIngredientChange(line) }"
+                :options="[{ value: '', label: 'Select ingredient' }, ...props.ingredients.map(ing => ({ value: ing.id, label: ing.name }))]" />
               <span v-if="isDuplicate(line, i)" class="po__err">Already listed above</span>
             </td>
             <td>
@@ -270,6 +267,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 import { costPerStockUnit, costUnitOptions } from '../../utils/measurementUnits.js';

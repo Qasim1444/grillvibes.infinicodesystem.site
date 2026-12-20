@@ -94,9 +94,8 @@
 
       <div class="form-grid-2">
         <FormField v-model="form.sku" label="SKU / Code" placeholder="Optional" :error="form.errors.sku" />
-        <FormField v-model="form.unit" label="Unit of Measure *" type="select" :error="form.errors.unit">
-          <option v-for="u in props.units" :key="u" :value="u">{{ u }}</option>
-        </FormField>
+        <SearchSelect v-model="form.unit" label="Unit of Measure *" :error="form.errors.unit"
+          :options="props.units.map(u => ({ value: u, label: u }))" />
         <FormField
           v-model.number="form.reorder_level"
           label="Reorder Level *"
@@ -134,6 +133,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

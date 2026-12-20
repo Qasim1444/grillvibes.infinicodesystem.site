@@ -149,10 +149,8 @@
         create value, so the ingredient keeps its existing average cost.
       </p>
 
-      <FormField v-model="countForm.ingredient_id" label="Ingredient *" type="select" :error="countForm.errors.ingredient_id">
-        <option value="">Select an ingredient…</option>
-        <option v-for="i in props.ingredients" :key="i.id" :value="i.id">{{ i.name }} ({{ i.unit }})</option>
-      </FormField>
+      <SearchSelect v-model="countForm.ingredient_id" label="Ingredient *" :error="countForm.errors.ingredient_id"
+        :options="[{ value: '', label: 'Select an ingredient' }, ...props.ingredients.map(i => ({ value: i.id, label: i.name + ' (' + i.unit + ')' }))]" />
 
       <div class="form-grid-2">
         <FormField
@@ -187,10 +185,8 @@
         use a stock take instead if you are correcting a counting error.
       </p>
 
-      <FormField v-model="wasteForm.ingredient_id" label="Ingredient *" type="select" :error="wasteForm.errors.ingredient_id">
-        <option value="">Select an ingredient…</option>
-        <option v-for="i in props.ingredients" :key="i.id" :value="i.id">{{ i.name }} ({{ i.unit }})</option>
-      </FormField>
+      <SearchSelect v-model="wasteForm.ingredient_id" label="Ingredient *" :error="wasteForm.errors.ingredient_id"
+        :options="[{ value: '', label: 'Select an ingredient' }, ...props.ingredients.map(i => ({ value: i.id, label: i.name + ' (' + i.unit + ')' }))]" />
 
       <FormField
         v-model.number="wasteForm.quantity"
@@ -258,6 +254,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

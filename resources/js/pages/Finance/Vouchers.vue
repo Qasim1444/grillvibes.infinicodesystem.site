@@ -83,20 +83,11 @@
     <Modal v-model="showModal" :title="form.id ? 'Edit Voucher' : 'New Expense Voucher'" width="820px">
       <FormField v-model="form.purpose" label="Purpose *" placeholder="e.g. September site-visit reimbursement" :error="form.errors.purpose" />
       <div class="form-grid-2">
-        <FormField v-model="form.claimant_id" label="Claimant" type="select" :error="form.errors.claimant_id">
-          <option value="">— Not a system user —</option>
-          <option v-for="c in props.claimants" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.claimant_id" label="Claimant" :options="[{ value: '', label: 'Not a system user' }, ...props.claimants.map(c => ({ value: c.id, label: c.name }))]" :error="form.errors.claimant_id" />
         <FormField v-if="!form.claimant_id" v-model="form.claimant_name" label="Claimant Name" placeholder="Free-text name" :error="form.errors.claimant_name" />
         <FormField v-model="form.voucher_date" label="Voucher Date *" type="date" :error="form.errors.voucher_date" />
-        <FormField v-model="form.petty_cash_account_id" label="Paying Fund *" type="select" :error="form.errors.petty_cash_account_id">
-          <option value="" disabled>Select fund</option>
-          <option v-for="a in props.accounts" :key="a.id" :value="a.id">{{ a.name }} ({{ fmt(a.current_balance) }})</option>
-        </FormField>
-        <FormField v-model="form.branch_id" label="Branch" type="select" :error="form.errors.branch_id">
-          <option value="">Current Outlet</option>
-          <option v-for="branch in props.branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.petty_cash_account_id" label="Paying Fund *" :options="[{ value: '', label: 'Select fund' }, ...props.accounts.map(a => ({ value: a.id, label: a.name + ' (' + fmt(a.current_balance) + ')' }))]" :error="form.errors.petty_cash_account_id" />
+        <SearchSelect v-model="form.branch_id" label="Branch" :options="[{ value: '', label: 'Current Outlet' }, ...props.branches.map(b => ({ value: b.id, label: b.name }))]" :error="form.errors.branch_id" />
         <FormField v-model="form.reference" label="Reference" :error="form.errors.reference" />
       </div>
 
@@ -153,6 +144,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

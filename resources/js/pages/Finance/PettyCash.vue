@@ -96,10 +96,7 @@
     <Modal v-model="showAccount" :title="accForm.id ? 'Edit Fund' : 'New Petty-Cash Fund'" width="620px">
       <div class="form-grid-2">
         <FormField v-model="accForm.name" label="Fund Name *" placeholder="e.g. Front-desk float" :error="accForm.errors.name" />
-        <FormField v-model="accForm.branch_id" label="Branch" type="select" :error="accForm.errors.branch_id">
-          <option value="">Current Outlet</option>
-          <option v-for="branch in props.branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
-        </FormField>
+        <SearchSelect v-model="accForm.branch_id" label="Branch" :options="[{ value: '', label: 'Current Outlet' }, ...props.branches.map(b => ({ value: b.id, label: b.name }))]" :error="accForm.errors.branch_id" />
         <FormField v-model="accForm.custodian_name" label="Custodian" placeholder="Who holds the cash" :error="accForm.errors.custodian_name" />
         <FormField v-model.number="accForm.opening_balance" label="Opening Balance" type="number" step="0.01" :error="accForm.errors.opening_balance" />
       </div>
@@ -117,14 +114,9 @@
 
     <!-- Transaction -->
     <Modal v-model="showTxn" title="Record Transaction" width="520px">
-      <FormField v-model="txnForm.petty_cash_account_id" label="Fund *" type="select" :error="txnForm.errors.petty_cash_account_id">
-        <option value="" disabled>Select fund</option>
-        <option v-for="a in activeAccounts" :key="a.id" :value="a.id">{{ a.name }} ({{ fmt(a.current_balance) }})</option>
-      </FormField>
+      <SearchSelect v-model="txnForm.petty_cash_account_id" label="Fund *" :options="[{ value: '', label: 'Select fund' }, ...activeAccounts.map(a => ({ value: a.id, label: a.name + ' (' + fmt(a.current_balance) + ')' }))]" :error="txnForm.errors.petty_cash_account_id" />
       <div class="form-grid-2">
-        <FormField v-model="txnForm.type" label="Type *" type="select" :error="txnForm.errors.type">
-          <option v-for="t in props.types" :key="t" :value="t">{{ typeLabel(t) }}</option>
-        </FormField>
+        <SearchSelect v-model="txnForm.type" label="Type *" :options="props.types.map(t => ({ value: t, label: typeLabel(t) }))" :error="txnForm.errors.type" />
         <FormField v-model.number="txnForm.amount" label="Amount *" type="number" step="0.01" :error="txnForm.errors.amount" />
         <FormField v-model="txnForm.occurred_on" label="Date" type="date" :error="txnForm.errors.occurred_on" />
         <FormField v-model="txnForm.reference" label="Reference" :error="txnForm.errors.reference" />
@@ -148,6 +140,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

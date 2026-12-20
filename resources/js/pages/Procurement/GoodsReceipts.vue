@@ -100,18 +100,12 @@
 
     <!-- Book a delivery -->
     <Modal v-model="showBook" title="Book Delivery" width="900px">
-      <FormField v-model="form.purchase_order_id" label="Against Purchase Order" type="select" :error="form.errors.purchase_order_id">
-        <option value="">No purchase order (ad hoc / cash purchase)</option>
-        <option v-for="o in props.openOrders" :key="o.id" :value="o.id">
-          {{ o.po_number }} — {{ o.vendor_name }}
-        </option>
-      </FormField>
+      <SearchSelect v-model="form.purchase_order_id" label="Against Purchase Order" :error="form.errors.purchase_order_id"
+        :options="[{ value: '', label: 'No purchase order (ad hoc / cash purchase)' }, ...props.openOrders.map(o => ({ value: o.id, label: o.po_number + ' - ' + o.vendor_name }))]" />
 
       <div class="form-grid-2">
-        <FormField v-model="form.vendor_id" label="Vendor *" type="select" :readonly="!!form.purchase_order_id" :error="form.errors.vendor_id">
-          <option value="">Select a vendor…</option>
-          <option v-for="v in props.vendors" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.vendor_id" label="Vendor *" :disabled="!!form.purchase_order_id" :error="form.errors.vendor_id"
+          :options="[{ value: '', label: 'Select a vendor' }, ...props.vendors.map(v => ({ value: v.id, label: v.name }))]" />
         <FormField v-model="form.received_at" label="Received On *" type="date" :error="form.errors.received_at" />
         <FormField v-model="form.invoice_number" label="Invoice / DC Number" :error="form.errors.invoice_number" />
       </div>
@@ -135,10 +129,9 @@
           </tr>
           <tr v-for="(line, i) in form.lines" :key="i">
             <td>
-              <select v-model="line.ingredient_id" class="ui-input" :disabled="!!line.purchase_order_item_id" @change="onIngredientChange(line)">
-                <option value="">Select…</option>
-                <option v-for="ing in props.ingredients" :key="ing.id" :value="ing.id">{{ ing.name }}</option>
-              </select>
+              <SearchSelect :model-value="line.ingredient_id" label="Ingredient" :disabled="!!line.purchase_order_item_id"
+                @update:model-value="value => { line.ingredient_id = value; onIngredientChange(line) }"
+                :options="[{ value: '', label: 'Select ingredient' }, ...props.ingredients.map(ing => ({ value: ing.id, label: ing.name }))]" />
               <span v-if="isDuplicate(line, i)" class="gr__err">Already listed above</span>
             </td>
             <td class="gr__right gr__muted">
@@ -296,6 +289,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 import { costPerStockUnit, costUnitOptions } from '../../utils/measurementUnits.js';

@@ -31,10 +31,8 @@
     <Modal v-model="showModal" :title="form.id ? 'Edit Station' : 'Add KDS Station'" width="560px">
       <div class="form-grid-2">
         <FormField v-model="form.name" label="Station Name *" placeholder="e.g. Grill, Cold Kitchen" :error="form.errors.name" />
-        <FormField v-model="form.branch_id" label="Branch" type="select" :error="form.errors.branch_id">
-          <option value="">All Branches</option>
-          <option v-for="b in props.branches" :key="b.id" :value="b.id">{{ b.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.branch_id" label="Branch" :error="form.errors.branch_id"
+          :options="[{ value: '', label: 'All Branches' }, ...props.branches.map(b => ({ value: b.id, label: b.name }))]" />
         <div class="ui-field">
           <label class="ui-label">Accent Color</label>
           <div class="kds-stn__color-row">
@@ -79,6 +77,7 @@ import AdminLayout from '../../layouts/AdminLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

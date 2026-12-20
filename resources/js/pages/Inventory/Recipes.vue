@@ -36,10 +36,8 @@
     <!-- Filters -->
     <div class="rc__filters">
       <input v-model="search" class="ui-input rc__search" placeholder="Search dish / code…" />
-      <select v-model="categoryFilter" class="ui-input" style="width:200px">
-        <option value="">All Categories</option>
-        <option v-for="c in props.categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
+      <SearchSelect v-model="categoryFilter" label="Category"
+        :options="[{ value: '', label: 'All Categories' }, ...props.categories.map(c => ({ value: c.id, label: c.name }))]" />
       <div class="rc__tabs">
         <button
           v-for="tab in tabs"
@@ -148,10 +146,8 @@
             </tr>
             <tr v-for="(line, i) in form.lines" :key="i">
               <td>
-                <select v-model="line.ingredient_id" class="ui-input" :disabled="!editable">
-                  <option value="">Select…</option>
-                  <option v-for="ing in props.ingredients" :key="ing.id" :value="ing.id">{{ ing.name }}</option>
-                </select>
+                <SearchSelect v-model="line.ingredient_id" label="Ingredient" :disabled="!editable"
+                  :options="[{ value: '', label: 'Select ingredient' }, ...props.ingredients.map(ing => ({ value: ing.id, label: ing.name }))]" />
                 <span v-if="isDuplicate(line, i)" class="rc__err">Already listed above</span>
               </td>
               <td>
@@ -204,6 +200,7 @@ import AdminLayout from '../../layouts/AdminLayout.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import Modal from '../../components/ui/Modal.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

@@ -3,7 +3,7 @@
     <label class="ui-label" :for="id">{{ label }}</label>
     <div class="search-select">
       <input :id="id" class="ui-input" role="combobox" autocomplete="off"
-        :aria-expanded="open" :aria-controls="id + '-options'" :value="open ? query : selectedLabel"
+        :disabled="disabled" :aria-expanded="open" :aria-controls="id + '-options'" :value="open ? query : selectedLabel"
         :placeholder="placeholder" @focus="show" @click="show" @input="search"
         @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)"
         @keydown.enter.prevent="chooseActive" @keydown.esc.stop="close" />
@@ -25,6 +25,7 @@ import { computed, ref, useId } from "vue";
 
 const props = defineProps({
   modelValue: [String, Number],
+  disabled: { type: Boolean, default: false },
   label: String,
   options: { type: Array, default: () => [] },
   placeholder: { type: String, default: "Search and select..." },
