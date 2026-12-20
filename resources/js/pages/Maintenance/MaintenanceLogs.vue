@@ -81,24 +81,14 @@
 
     <!-- Create / Edit -->
     <Modal v-model="showModal" :title="form.id ? 'Edit Maintenance Record' : 'Log Maintenance'" width="680px">
-      <FormField v-model="form.asset_id" label="Asset *" type="select" :error="form.errors.asset_id">
-        <option value="" disabled>Select asset</option>
-        <option v-for="a in props.assets" :key="a.id" :value="a.id">{{ a.name }} ({{ a.asset_code }})</option>
-      </FormField>
+      <SearchSelect v-model="form.asset_id" label="Asset *" :options="[{ value: '', label: 'Select asset' }, ...props.assets.map(a => ({ value: a.id, label: a.name + ' (' + a.asset_code + ')' }))]" :error="form.errors.asset_id" />
       <FormField v-model="form.description" label="Description *" placeholder="What needs doing / the fault" :error="form.errors.description" />
       <div class="form-grid-2">
-        <FormField v-model="form.type" label="Type *" type="select" :error="form.errors.type">
-          <option v-for="t in props.types" :key="t" :value="t">{{ titleize(t) }}</option>
-        </FormField>
-        <FormField v-model="form.status" label="Status" type="select" :error="form.errors.status">
-          <option v-for="s in props.statuses" :key="s" :value="s">{{ statusLabel(s) }}</option>
-        </FormField>
+        <SearchSelect v-model="form.type" label="Type *" :options="props.types.map(t => ({ value: t, label: titleize(t) }))" :error="form.errors.type" />
+        <SearchSelect v-model="form.status" label="Status" :options="props.statuses.map(s => ({ value: s, label: statusLabel(s) }))" :error="form.errors.status" />
         <FormField v-model="form.scheduled_date" label="Scheduled Date" type="date" :error="form.errors.scheduled_date" />
         <FormField v-model="form.performed_by" label="Performed By" placeholder="Technician / staff name" :error="form.errors.performed_by" />
-        <FormField v-model="form.vendor_id" label="Service Vendor" type="select" :error="form.errors.vendor_id">
-          <option value="">— None —</option>
-          <option v-for="v in props.vendors" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.vendor_id" label="Service Vendor" :options="[{ value: '', label: 'None' }, ...props.vendors.map(v => ({ value: v.id, label: v.name }))]" :error="form.errors.vendor_id" />
         <FormField v-model.number="form.cost" label="Cost" type="number" step="0.01" :error="form.errors.cost" />
         <FormField v-model.number="form.downtime_hours" label="Downtime (hours)" type="number" step="0.5" :error="form.errors.downtime_hours" />
       </div>
@@ -136,6 +126,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from '../../components/ui/SearchSelect.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 

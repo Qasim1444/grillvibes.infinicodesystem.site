@@ -42,14 +42,8 @@
     <!-- Create / Edit -->
     <Modal v-model="showModal" :title="form.id ? 'Edit QR Code' : 'New QR Code'">
       <FormField v-model="form.label" label="Label" placeholder="e.g. Table 5 / Front Counter" :error="form.errors.label" />
-      <FormField v-model="form.place_id" label="Place" type="select" :error="form.errors.place_id">
-        <option value="">— None (whole menu) —</option>
-        <option v-for="p in props.places" :key="p.id" :value="p.id">{{ p.name }}</option>
-      </FormField>
-      <FormField v-model="form.dining_table_id" label="Table" type="select" :error="form.errors.dining_table_id">
-        <option value="">— None —</option>
-        <option v-for="t in tablesForPlace" :key="t.id" :value="t.id">Table {{ t.table_number }}</option>
-      </FormField>
+      <SearchSelect v-model="form.place_id" label="Place" :options="[{ value: '', label: 'None (whole menu)' }, ...props.places.map(p => ({ value: p.id, label: p.name }))]" :error="form.errors.place_id" />
+      <SearchSelect v-model="form.dining_table_id" label="Table" :options="[{ value: '', label: 'None' }, ...tablesForPlace.map(t => ({ value: t.id, label: 'Table ' + t.table_number }))]" :error="form.errors.dining_table_id" />
       <FormField v-model="form.is_active" label="Status" type="select" :error="form.errors.is_active">
         <option :value="true">Active</option>
         <option :value="false">Inactive</option>
@@ -95,6 +89,7 @@ import PageHeader from '../components/ui/PageHeader.vue';
 import DataTable from '../components/ui/DataTable.vue';
 import Pagination from '../components/ui/Pagination.vue';
 import Modal from '../components/ui/Modal.vue';
+import SearchSelect from '../components/ui/SearchSelect.vue';
 import FormField from '../components/ui/FormField.vue';
 import { usePermissions } from '../composables/usePermissions';
 

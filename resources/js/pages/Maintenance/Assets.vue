@@ -94,19 +94,11 @@
     <Modal v-model="showModal" :title="form.id ? 'Edit Asset' : 'New Asset'" width="720px">
       <div class="form-grid-2">
         <FormField v-model="form.name" label="Name *" placeholder="e.g. Rational Combi Oven" :error="form.errors.name" />
-        <FormField v-model="form.category" label="Category *" type="select" :error="form.errors.category">
-          <option v-for="c in props.categories" :key="c" :value="c">{{ catLabel(c) }}</option>
-        </FormField>
-        <FormField v-model="form.branch_id" label="Branch" type="select" :error="form.errors.branch_id">
-          <option value="">Current Outlet</option>
-          <option v-for="branch in props.branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.category" label="Category *" :options="[...props.categories.map(c => ({ value: c, label: catLabel(c) }))]" :error="form.errors.category" />
+        <SearchSelect v-model="form.branch_id" label="Branch" :options="[{ value: '', label: 'Current Outlet' }, ...props.branches.map(b => ({ value: b.id, label: b.name }))]" :error="form.errors.branch_id" />
         <FormField v-model="form.location" label="Location" placeholder="e.g. Main Kitchen" :error="form.errors.location" />
         <FormField v-model="form.serial_number" label="Serial Number" :error="form.errors.serial_number" />
-        <FormField v-model="form.vendor_id" label="Vendor / Supplier" type="select" :error="form.errors.vendor_id">
-          <option value="">— None —</option>
-          <option v-for="v in props.vendors" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </FormField>
+        <SearchSelect v-model="form.vendor_id" label="Vendor / Supplier" :options="[{ value: '', label: 'None' }, ...props.vendors.map(v => ({ value: v.id, label: v.name }))]" :error="form.errors.vendor_id" />
         <FormField v-model="form.purchase_date" label="Purchase Date" type="date" :error="form.errors.purchase_date" />
         <FormField v-model.number="form.purchase_cost" label="Purchase Cost" type="number" step="0.01" :error="form.errors.purchase_cost" />
         <FormField v-model="form.warranty_expiry" label="Warranty Expiry" type="date" :error="form.errors.warranty_expiry" />
@@ -136,6 +128,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import Pagination from '../../components/ui/Pagination.vue';
 import Modal from '../../components/ui/Modal.vue';
+import SearchSelect from "../../components/ui/SearchSelect.vue";
 import FormField from '../../components/ui/FormField.vue';
 import { usePermissions } from '../../composables/usePermissions';
 
