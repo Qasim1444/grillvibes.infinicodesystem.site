@@ -40,7 +40,7 @@ class ModuleTestDataSeeder extends Seeder
     public function run(): void
     {
         if (DB::connection()->getDriverName() !== 'mysql'
-            || DB::selectOne('SELECT DATABASE() AS name')->name !== 'u450897832_test') {
+            || DB::selectOne('SELECT DATABASE() AS name')->name !== 'u450897832_grillvibes') {
             throw new \RuntimeException('This seeder only runs on u450897832_test.');
         }
 
