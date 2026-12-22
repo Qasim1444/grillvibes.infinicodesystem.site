@@ -44,7 +44,7 @@ class ModuleTestDataSeeder extends Seeder
             throw new \RuntimeException('This seeder only runs on u450897832_test.');
         }
 
-        $count = max(1, min(1000000, (int) env('MODULE_TEST_ROWS', 20)));
+        $count = max(1, min(2000000, (int) env('MODULE_TEST_ROWS', 2000000)));
         $this->password = Hash::make(Str::random(48));
         foreach (DB::select('SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION') as $column) {
             $this->columns[$column->TABLE_NAME][] = $column;
